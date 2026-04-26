@@ -1,0 +1,230 @@
+{
+  "timestamp": "2026-04-21T19:03:12",
+  "rollout_steps": 10,
+  "device": "cuda",
+  "subset": "bc",
+  "models": [
+    {
+      "model": "world",
+      "checkpoint": "results/comparison_runs/20260421_182311/world/best_model.pt",
+      "device": "cuda",
+      "config": {
+        "data_root": "./data/cfdbench/cylinder",
+        "subset": "bc",
+        "device": "cuda",
+        "batch_size": 64,
+        "num_epochs": 10,
+        "learning_rate": 0.001,
+        "field_channels": 2,
+        "hidden_dim": 96,
+        "latent_dim": 64,
+        "fno_modes": 16,
+        "fno_layers": 4,
+        "fno_width_min": 16,
+        "fno_width_max": 256,
+        "world_global_modes": 6,
+        "world_global_layers": 2,
+        "world_local_layers": 1,
+        "world_local_heads": 2,
+        "val_split": 0.1,
+        "test_split": 0.1,
+        "normalize": false,
+        "use_cache": true,
+        "num_workers": 0,
+        "pin_memory": true,
+        "seed": 42,
+        "patience": 10,
+        "max_train_batches": null,
+        "max_eval_batches": null,
+        "rollout_steps": 10,
+        "rollout_loss_decay": 0.7
+      },
+      "rollout_dataset": {
+        "seq_len": 11,
+        "rollout_steps": 10,
+        "test_size": 4950,
+        "test_case_count": 5,
+        "split_strategy": "case_level"
+      },
+      "metrics": {
+        "rollout_steps": 10,
+        "avg_mse": 8.555550523382384e-05,
+        "avg_mae": 0.004457160055813475,
+        "final_step_mse": 0.00023392406593558964,
+        "final_step_mae": 0.008943343761926278,
+        "per_step": [
+          {
+            "step": 1,
+            "mse": 9.440243355257759e-06,
+            "mae": 0.0014765975281942445
+          },
+          {
+            "step": 2,
+            "mse": 1.6572174781860947e-05,
+            "mae": 0.0018180119596087397
+          },
+          {
+            "step": 3,
+            "mse": 2.4468405395229918e-05,
+            "mae": 0.002206152002028643
+          },
+          {
+            "step": 4,
+            "mse": 3.4698425440346444e-05,
+            "mae": 0.0026713820750443027
+          },
+          {
+            "step": 5,
+            "mse": 4.7223331899332174e-05,
+            "mae": 0.0032222196803046153
+          },
+          {
+            "step": 6,
+            "mse": 7.217807238026953e-05,
+            "mae": 0.0043806471617128225
+          },
+          {
+            "step": 7,
+            "mse": 0.00010123607749753715,
+            "mae": 0.005606116595654151
+          },
+          {
+            "step": 8,
+            "mse": 0.0001326712617111088,
+            "mae": 0.006482265155332593
+          },
+          {
+            "step": 9,
+            "mse": 0.0001831429939417061,
+            "mae": 0.007764864638328361
+          },
+          {
+            "step": 10,
+            "mse": 0.00023392406593558964,
+            "mae": 0.008943343761926278
+          }
+        ],
+        "num_batches": 78,
+        "num_samples": 4950
+      },
+      "checkpoint_extra": {
+        "architecture": "hybrid_world_model",
+        "global_branch": "FNO",
+        "local_branch": "lightweight_transolver",
+        "predictor": "fuse(z_t, h_t)"
+      }
+    },
+    {
+      "model": "fno",
+      "checkpoint": "results/comparison_runs/20260421_182311/fno/best_model.pt",
+      "device": "cuda",
+      "config": {
+        "data_root": "./data/cfdbench/cylinder",
+        "subset": "bc",
+        "device": "cuda",
+        "batch_size": 64,
+        "num_epochs": 10,
+        "learning_rate": 0.001,
+        "field_channels": 2,
+        "hidden_dim": 96,
+        "latent_dim": 64,
+        "fno_modes": 16,
+        "fno_layers": 4,
+        "fno_width_min": 16,
+        "fno_width_max": 256,
+        "world_global_modes": 6,
+        "world_global_layers": 2,
+        "world_local_layers": 1,
+        "world_local_heads": 2,
+        "val_split": 0.1,
+        "test_split": 0.1,
+        "normalize": false,
+        "use_cache": true,
+        "num_workers": 0,
+        "pin_memory": true,
+        "seed": 42,
+        "patience": 10,
+        "max_train_batches": null,
+        "max_eval_batches": null,
+        "rollout_steps": 10,
+        "rollout_loss_decay": 0.7
+      },
+      "rollout_dataset": {
+        "seq_len": 11,
+        "rollout_steps": 10,
+        "test_size": 4950,
+        "test_case_count": 5,
+        "split_strategy": "case_level"
+      },
+      "metrics": {
+        "rollout_steps": 10,
+        "avg_mse": 0.00023257105489369099,
+        "avg_mae": 0.009467990087488522,
+        "final_step_mse": 0.00037231157488676195,
+        "final_step_mae": 0.012651692622174054,
+        "per_step": [
+          {
+            "step": 1,
+            "mse": 8.659184119936141e-05,
+            "mae": 0.005371401283460168
+          },
+          {
+            "step": 2,
+            "mse": 0.00013067404208227227,
+            "mae": 0.006862244670255444
+          },
+          {
+            "step": 3,
+            "mse": 0.00016247207452416216,
+            "mae": 0.00782322893754985
+          },
+          {
+            "step": 4,
+            "mse": 0.00019046414070964183,
+            "mae": 0.008608636183616443
+          },
+          {
+            "step": 5,
+            "mse": 0.0002179418961298861,
+            "mae": 0.009327682451559948
+          },
+          {
+            "step": 6,
+            "mse": 0.00024602741326909896,
+            "mae": 0.010014215161880622
+          },
+          {
+            "step": 7,
+            "mse": 0.0002752375772755701,
+            "mae": 0.010683145630770387
+          },
+          {
+            "step": 8,
+            "mse": 0.00030585405040302506,
+            "mae": 0.011341383232950019
+          },
+          {
+            "step": 9,
+            "mse": 0.00033813593845712976,
+            "mae": 0.011996270700668296
+          },
+          {
+            "step": 10,
+            "mse": 0.00037231157488676195,
+            "mae": 0.012651692622174054
+          }
+        ],
+        "num_batches": 78,
+        "num_samples": 4950
+      },
+      "checkpoint_extra": {
+        "target_param_count": 3827938,
+        "matched_width": 43,
+        "matched_param_count": 3806397,
+        "param_gap": -21541,
+        "param_gap_ratio": 0.005627311623124512,
+        "architecture": "fno_baseline"
+      }
+    }
+  ]
+}

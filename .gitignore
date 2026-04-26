@@ -1,0 +1,44 @@
+# Python cache/build artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.ipynb_checkpoints/
+build/
+dist/
+*.egg-info/
+
+# Virtual environments and local config
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# Large datasets
+data/
+PDESolver/data/
+
+# Model checkpoints and binary training artifacts
+PDESolver/checkpoints/
+*.pt
+*.pth
+*.ckpt
+
+# Generated experiment outputs
+!PDESolver/results/
+PDESolver/results/*
+!PDESolver/results/experiment_report.md
+!PDESolver/results/rollout_compare_10step.json
+
+# Generated plots at project root
+PDESolver/prediction_results.png
+PDESolver/training_curves.png
+
+# External cloned repository in this workspace
+PDEBench/
+
+# Local Codex/workspace metadata
+.codex
