@@ -1,0 +1,200 @@
+{
+  "description": "Exact workspace source snapshots needed to inspect v6.14, plus explicitly discussed v6.10 contrast and historical launch/report scripts; not a new experiment.",
+  "files": [
+    {
+      "path": "data_normalization.py",
+      "sha256": "4b487785dde0931dc7ccbb5403b8d98b043422f178c62d9ddef10a28a7eee914",
+      "bytes": 4834
+    },
+    {
+      "path": "enma_h5_loader.py",
+      "sha256": "6bd24cb744f1efe17566bb1e7c828f0589de1d0b94b7d7bbe433f9d97e60526f",
+      "bytes": 17980
+    },
+    {
+      "path": "models/fno.py",
+      "sha256": "cf2d130139ee3f2318442e21226cd026d9d2e57e2204008ab1a54bc1940d3697",
+      "bytes": 9516
+    },
+    {
+      "path": "models/rssm_pde.py",
+      "sha256": "1b0b9dfb71ea551ce851c02420c6716502034b7c5c60a411f1e65e704de8c60c",
+      "bytes": 10091
+    },
+    {
+      "path": "models/rssm_pde_shared.py",
+      "sha256": "0a02afad7214d85c07e6e067b464287e2aa1c20dbbc2033724cd1f8f5102bc47",
+      "bytes": 9993
+    },
+    {
+      "path": "models/rssm_pde_v0.py",
+      "sha256": "3d68c90a54c2d67dbfd2895589fbd3337420240fd55acf98805880141b260b7f",
+      "bytes": 8132
+    },
+    {
+      "path": "models/rssm_pde_v2.py",
+      "sha256": "b098730b737fc6d18497685abeb32bacd9b2ae7e257a527fc1688369644a0f7b",
+      "bytes": 17489
+    },
+    {
+      "path": "models/rssm_pde_v6.py",
+      "sha256": "11669074d8e40c9d6fddb65b77679b6d193b0be0222561a87e864150675c2dd5",
+      "bytes": 15087
+    },
+    {
+      "path": "models/rssm_pde_v6_1.py",
+      "sha256": "74d422caae35086aa4bd6fefc1644449e0bc1eea38fc215aa53e4410af1a5d29",
+      "bytes": 10666
+    },
+    {
+      "path": "models/rssm_pde_v6_10.py",
+      "sha256": "3a7ce9ee831782786dccf6e2195c99caad8fc8ab66ad8311435afdef5dfc3843",
+      "bytes": 1767
+    },
+    {
+      "path": "models/rssm_pde_v6_4.py",
+      "sha256": "0301b45177f690f52b03f79c37925d1370eee19a78c1f5d0fd98fecb19e5adf2",
+      "bytes": 11928
+    },
+    {
+      "path": "models/rssm_pde_v6_5_comparison_base.py",
+      "sha256": "61884b3658fd0a323cf182c404de83a833a6014bd21e6a651a4aa69976ec33ec",
+      "bytes": 650
+    },
+    {
+      "path": "models/rssm_pde_v6_5_fpn.py",
+      "sha256": "3365d3644b1b05a1cdf13f8e8b34ddad14505661b9ccee893cef2e0da4560a50",
+      "bytes": 5050
+    },
+    {
+      "path": "models/rssm_pde_v6_5_local_weight.py",
+      "sha256": "88c90043c2c3ddb579942ff60a7be1068edc98a28e74ac9ef41124be401c8117",
+      "bytes": 2306
+    },
+    {
+      "path": "models/rssm_pde_v6_5_memory.py",
+      "sha256": "1754e3922527a50fcd3de2763bbc5cfafed3feb3cb22344bfa5ded5851493593",
+      "bytes": 1805
+    },
+    {
+      "path": "models/rssm_pde_v6_8.py",
+      "sha256": "d11d747b83bdc26abb555209f99546855c74c96a359ef19e09835a712d838c29",
+      "bytes": 6326
+    },
+    {
+      "path": "models/rssm_pde_v6_9.py",
+      "sha256": "a2a692f1445606f20877b39d1932a30d8af9b78ad914a0303fd03a8953d43696",
+      "bytes": 1987
+    },
+    {
+      "path": "models/world.py",
+      "sha256": "abef1031921b6fea87d0582378faaa9869170d648bf20013b3588778c77219eb",
+      "bytes": 13590
+    },
+    {
+      "path": "models/world_v2.py",
+      "sha256": "90349fd6608d926fa0d6ffd508b573f80e4d53d4992032b710be7f01f26994ec",
+      "bytes": 20591
+    },
+    {
+      "path": "physics_residuals.py",
+      "sha256": "1b5a0389838f1c6a9cf4a80cdd49b4c4d2e7c9da2863a29c71e81da190a5783b",
+      "bytes": 25447
+    },
+    {
+      "path": "rssm_pde_data.py",
+      "sha256": "27cd9a331068c113e260a8f89e751a142941341519bf801e7e5eb127884ba6ad",
+      "bytes": 72127
+    },
+    {
+      "path": "scripts/report_rssm_pde_v6_12.py",
+      "sha256": "a044044d9a6eb964ed127df611a8d34571c089d258bf8cf622d998398a983004",
+      "bytes": 7083
+    },
+    {
+      "path": "scripts/report_rssm_pde_v6_13.py",
+      "sha256": "521b60e9d8f98fb01ea71648b30709e9397f3105ad43407a66a2f59b0efb6800",
+      "bytes": 1816
+    },
+    {
+      "path": "scripts/run_rssm_pde_v6_13_curriculum_multidata100.sh",
+      "sha256": "9a9910c397dde01244dd3d200f8f193f8b70023418d33fc9d92c768a768c24af",
+      "bytes": 4862
+    },
+    {
+      "path": "scripts/run_rssm_pde_v6_14_jepa_rd_gs.sh",
+      "sha256": "e1a1bcebd320b2dcf1595a9e64af1eb996b5ab3073d714bd3358f91b1debde5f",
+      "bytes": 1019
+    },
+    {
+      "path": "scripts/train_rssm_pde_v0.py",
+      "sha256": "fb0d4834bbfcc8aa9257d9d23a4bf0e0fdae7bb1ec4316ac9315453e3424dab7",
+      "bytes": 46102
+    },
+    {
+      "path": "scripts/train_rssm_pde_v2.py",
+      "sha256": "dc49d35329e99b50b2e3454133e07e70dc8e018f9b430b39ad1ff21cccccddf2",
+      "bytes": 17311
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6.py",
+      "sha256": "647baae1c5e86ff68628238ba00a3af30ff0288947ee8094fc56a7dad737d310",
+      "bytes": 23290
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_1.py",
+      "sha256": "702ae0ec9244ac8e3acceb8f0492d4e7629f6f4ae960c59a6548109c56542765",
+      "bytes": 17598
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_11.py",
+      "sha256": "cafdf5cc0cd27130a755b2bb9c602e8e32c29de1cbd5cf0e8fe2ef79420351bc",
+      "bytes": 9391
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_12.py",
+      "sha256": "03785a16adf090fe64c717c1da9a7d2faa1a23f50b612a89f0c367df5ab494ed",
+      "bytes": 8720
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_13.py",
+      "sha256": "3e09f5d67210657c9031d50d321d6d5590f3b158e1896bcd43f01df439e23e0b",
+      "bytes": 6645
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_14_jepa.py",
+      "sha256": "cc8158f8965c21b6f6a0474b2fc6d99af6af9e846a827a8a922d75720020382c",
+      "bytes": 5820
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_4.py",
+      "sha256": "a6c5e90cf785223595a06de4f47de37a0daf26633e2f68efd0f63a55347a8673",
+      "bytes": 24968
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_5.py",
+      "sha256": "57c1fdb9a0ae85b03b389f11a6cca9204fcdb2c380b13b1667491402ce73ea95",
+      "bytes": 16603
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_5_chunk1_whole_trajectory.py",
+      "sha256": "5b17e18863ae1e5d83f27d0f93e8015ef1403d6cf78aa7cd9affa939b5636e83",
+      "bytes": 3384
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_5_comparison.py",
+      "sha256": "897f6c57a42039948a5c610a98b8dce9d58c4f8e454aef3ab81f0d2283796895",
+      "bytes": 15040
+    },
+    {
+      "path": "scripts/train_rssm_pde_v6_9.py",
+      "sha256": "2491133104ab56811cfbed640d25fe889e67a147b9671740e2f06bd3973afd2b",
+      "bytes": 3995
+    },
+    {
+      "path": "temporal_state.py",
+      "sha256": "420d67ea9932810b31ec1b71660c71623a908241b67550f95a77d480982b02ea",
+      "bytes": 4072
+    }
+  ]
+}

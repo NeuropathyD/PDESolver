@@ -5,15 +5,23 @@ import torch.nn.functional as F
 from models.fno import FNOBlock
 
 
+def group_norm_for_channels(channels: int) -> nn.GroupNorm:
+    target_groups = max(1, channels // 16)
+    for groups in range(target_groups, 0, -1):
+        if channels % groups == 0:
+            return nn.GroupNorm(num_groups=groups, num_channels=channels)
+    return nn.GroupNorm(num_groups=1, num_channels=channels)
+
+
 class ConvBlock(nn.Module):
     def __init__(self, in_channels: int, out_channels: int, stride: int = 1):
         super().__init__()
         self.block = nn.Sequential(
             nn.Conv2d(in_channels, out_channels, kernel_size=3, stride=stride, padding=1),
-            nn.GroupNorm(num_groups=max(1, out_channels // 16), num_channels=out_channels),
+            group_norm_for_channels(out_channels),
             nn.GELU(),
             nn.Conv2d(out_channels, out_channels, kernel_size=3, padding=1),
-            nn.GroupNorm(num_groups=max(1, out_channels // 16), num_channels=out_channels),
+            group_norm_for_channels(out_channels),
             nn.GELU(),
         )
         if in_channels != out_channels or stride != 1:
@@ -144,9 +152,9 @@ class LocalTransolverBranch(nn.Module):
         x = tokens.transpose(1, 2).reshape(batch_size, channels, height, width)
         return self.spatial_mixer(x)
 
-
+#自己学习 h_global 和 x_local 怎么融合
 class FusionEncoder(nn.Module):
-    def __init__(self, hidden_dim: int):
+    def __init__(self, hidden_dim: int, gate_bias: float = None):
         super().__init__()
         self.gate = nn.Sequential(
             nn.Conv2d(hidden_dim * 2, hidden_dim, kernel_size=1),
@@ -154,6 +162,8 @@ class FusionEncoder(nn.Module):
             nn.Conv2d(hidden_dim, hidden_dim, kernel_size=1),
             nn.Sigmoid(),
         )
+        if gate_bias is not None:
+            nn.init.constant_(self.gate[2].bias, gate_bias)
         self.encoder = nn.Sequential(
             ConvBlock(hidden_dim * 3, hidden_dim),
             ConvBlock(hidden_dim, hidden_dim),
@@ -163,6 +173,46 @@ class FusionEncoder(nn.Module):
         gate = self.gate(torch.cat([h_global, x_local], dim=1))
         fused = gate * h_global + (1.0 - gate) * x_local
         return self.encoder(torch.cat([fused, h_global, x_local], dim=1))
+
+
+class SingleBranchEncoder(nn.Module):
+    def __init__(self, hidden_dim: int):
+        super().__init__()
+        self.encoder = nn.Sequential(
+            ConvBlock(hidden_dim, hidden_dim),
+            ConvBlock(hidden_dim, hidden_dim),
+        )
+
+    def forward(self, features):
+        return self.encoder(features)
+
+
+class InputStateEncoder(nn.Module):
+    def __init__(self, in_channels: int, hidden_dim: int, spatial_size=(64, 64), latent_size=(16, 16)):
+        super().__init__()
+        self.spatial_size = spatial_size
+        self.latent_size = latent_size
+        self.encoder = nn.Sequential(
+            ConvBlock(in_channels + 2, hidden_dim // 2),
+            ConvBlock(hidden_dim // 2, hidden_dim // 2, stride=2),
+            ConvBlock(hidden_dim // 2, hidden_dim, stride=2),
+        )
+        self.pool = nn.AdaptiveAvgPool2d(latent_size)
+        self.mixer = ConvBlock(hidden_dim, hidden_dim)
+
+    def _build_grid(self, batch_size: int, device):
+        height, width = self.spatial_size
+        grid_y = torch.linspace(0, 1, steps=height, device=device)
+        grid_x = torch.linspace(0, 1, steps=width, device=device)
+        grid_y, grid_x = torch.meshgrid(grid_y, grid_x, indexing="ij")
+        grid = torch.stack([grid_x, grid_y], dim=0).unsqueeze(0)
+        return grid.expand(batch_size, -1, -1, -1)
+
+    def forward(self, x_t):
+        batch_size = x_t.size(0)
+        grid = self._build_grid(batch_size, x_t.device)
+        x = torch.cat([x_t, grid], dim=1)
+        return self.mixer(self.pool(self.encoder(x)))
 
 
 class HybridWorldModel(nn.Module):
@@ -177,34 +227,65 @@ class HybridWorldModel(nn.Module):
         local_layers: int = 1,
         local_heads: int = 2,
         share_decoder: bool = True,
+        predictor: str = "zt_ht",
+        variant: str = "full",
+        fusion_gate_bias: float = None,
+        input_correction_scale: float = 0.0,
     ):
         super().__init__()
+        if predictor not in {"zt_ht", "zt_only"}:
+            raise ValueError("predictor must be one of: zt_ht, zt_only.")
+        if variant not in {"full", "local_only", "global_only"}:
+            raise ValueError("variant must be one of: full, local_only, global_only.")
+        if input_correction_scale < 0.0:
+            raise ValueError("input_correction_scale must be non-negative.")
+
         self.field_channels = field_channels
         self.hidden_dim = hidden_dim
         self.latent_dim = latent_dim
         self.spatial_size = spatial_size
         self.latent_size = (spatial_size[0] // 4, spatial_size[1] // 4)
         self.share_decoder = share_decoder
+        self.predictor = predictor
+        self.variant = variant
+        self.fusion_gate_bias = fusion_gate_bias
+        self.input_correction_scale = input_correction_scale
 
-        self.global_branch = GlobalFNOBranch(
-            hidden_dim=hidden_dim,
-            modes1=global_modes,
-            modes2=global_modes,
-            n_layers=global_layers,
-        )
-        self.local_branch = LocalTransolverBranch(
-            in_channels=field_channels,
-            hidden_dim=hidden_dim,
-            spatial_size=spatial_size,
-            latent_size=self.latent_size,
-            depth=local_layers,
-            num_heads=local_heads,
-        )
-        self.fusion_encoder = FusionEncoder(hidden_dim=hidden_dim)
-        self.state_updater = ConvGRUCell2d(input_channels=hidden_dim, hidden_channels=hidden_dim)
+        self.global_branch = None
+        if variant in {"full", "global_only"}:
+            self.global_branch = GlobalFNOBranch(
+                hidden_dim=hidden_dim,
+                modes1=global_modes,
+                modes2=global_modes,
+                n_layers=global_layers,
+            )
+
+        self.local_branch = None
+        if variant in {"full", "local_only"}:
+            self.local_branch = LocalTransolverBranch(
+                in_channels=field_channels,
+                hidden_dim=hidden_dim,
+                spatial_size=spatial_size,
+                latent_size=self.latent_size,
+                depth=local_layers,
+                num_heads=local_heads,
+            )
+
+        self.fusion_encoder = FusionEncoder(hidden_dim=hidden_dim, gate_bias=fusion_gate_bias) if variant == "full" else None
+        self.single_branch_encoder = SingleBranchEncoder(hidden_dim=hidden_dim) if variant != "full" else None
+        self.input_state_encoder = None
+        if variant == "global_only" or (variant == "full" and input_correction_scale > 0.0):
+            self.input_state_encoder = InputStateEncoder(
+                in_channels=field_channels,
+                hidden_dim=hidden_dim,
+                spatial_size=spatial_size,
+                latent_size=self.latent_size,
+            )
+        self.state_updater = ConvGRUCell2d(input_channels=hidden_dim, hidden_channels=hidden_dim) if variant != "local_only" else None
         self.recon_decoder = SpatialDecoder(latent_channels=hidden_dim, base_channels=latent_dim, out_channels=field_channels)
+        pred_input_channels = hidden_dim * 2 if predictor == "zt_ht" and variant == "full" else hidden_dim
         self.pred_fusion = nn.Sequential(
-            ConvBlock(hidden_dim * 2, hidden_dim),
+            ConvBlock(pred_input_channels, hidden_dim),
             ConvBlock(hidden_dim, hidden_dim),
         )
         if share_decoder:
@@ -218,6 +299,7 @@ class HybridWorldModel(nn.Module):
 
     def forward(self, x_t, h_prev=None):
         batch_size = x_t.size(0)
+        has_prev_state = h_prev is not None
         if h_prev is None:
             h_prev = torch.zeros(
                 batch_size,
@@ -227,12 +309,32 @@ class HybridWorldModel(nn.Module):
                 device=x_t.device,
             )
 
-        h_global = self.global_branch(h_prev)
-        x_local = self.local_branch(x_t)
-        z_t = self.fusion_encoder(h_global, x_local)
+        if self.variant == "full":
+            h_global = self.global_branch(h_prev)
+            if self.input_correction_scale > 0.0:
+                h_global = h_global + self.input_correction_scale * self.input_state_encoder(x_t)
+            x_local = self.local_branch(x_t)
+            z_t = self.fusion_encoder(h_global, x_local)
+            h_t = self.state_updater(z_t, h_global)
+        elif self.variant == "local_only":
+            h_global = torch.zeros_like(h_prev)
+            x_local = self.local_branch(x_t)
+            z_t = self.single_branch_encoder(x_local)
+            h_t = z_t
+        else:
+            h_seed = h_prev if has_prev_state else self.input_state_encoder(x_t)
+            h_global = self.global_branch(h_seed)
+            x_local = torch.zeros_like(h_global)
+            z_t = self.single_branch_encoder(h_global)
+            x_state = self.input_state_encoder(x_t)
+            h_t = self.state_updater(x_state, h_global)
+
         x_hat_t = self.recon_decoder(z_t)
-        h_t = self.state_updater(z_t, h_global)
-        pred_features = self.pred_fusion(torch.cat([z_t, h_t], dim=1))
+        if self.predictor == "zt_ht" and self.variant == "full":
+            pred_input = torch.cat([z_t, h_t], dim=1)
+        else:
+            pred_input = z_t
+        pred_features = self.pred_fusion(pred_input)
         delta_next = self.pred_decoder(pred_features)
         x_pred_next = x_t + delta_next
 
